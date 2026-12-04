@@ -14,8 +14,12 @@ const ROWS := [
 ]
 
 
-static func frames(species: String) -> SpriteFrames:
-	var tex: Texture2D = load("res://assets/monsters/yeu/%s_placeholder.png" % species)
+static func frames(species: String, tier: String = "thuong") -> SpriteFrames:
+	# file theo loài và bậc: <loài>_<bậc>.png; thiếu thì dùng bản thường
+	var path := "res://assets/monsters/yeu/%s_%s.png" % [species, tier]
+	if not ResourceLoader.exists(path):
+		path = "res://assets/monsters/yeu/%s_thuong.png" % species
+	var tex: Texture2D = load(path)
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
 	for r in ROWS.size():

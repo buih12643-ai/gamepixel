@@ -156,3 +156,10 @@ Toàn bộ sinh lại bằng `python3 tools/generate_assets.py` (cần Pillow).
 - Cập nhật: linh lực khởi đầu là 100 (thay cho 10).
 - Nhãn Trưởng Lão theo ảnh tham chiếu: CHƯA sửa, vì chữ trong ảnh bị cắt. Cần nội dung chính xác của nhãn.
 - Cập nhật: Ngộ Tĩnh không tăng khi đột phá; chỉ tăng bằng điểm tự do (+0.1) hoặc thiên tài địa bảo (sẽ làm sau).
+- Sprite yêu quái v2 (placeholder, vẽ bằng code): mỗi loài có 4 bậc (`<loài>_thuong|tinh_anh|thu_linh|boss.png`). Bậc cao có đai vàng, sừng (thủ lĩnh, boss) và tông màu tối hơn (boss ngả tím). Sprite thật cần họa sĩ vẽ theo cùng cấu trúc sheet.
+
+## Bổ sung 7 loài yêu quái (đề xuất, chờ duyệt hệ số) — CHƯA CHẠY TRONG GODOT
+- Loài: Yêu Sói Khiếu Thiên (lang), Yêu Hồ (ho), Nhện Độc (chu), Ma Chu Hút Máu (ma_chu, mới), Thôn Thiên Mãng (xa), Trư Yêu Man Lực (truu), Hùng Yêu Hút Máu (hung).
+- Kỹ năng: Nhện Độc dùng Độc Nha; Thôn Thiên Mãng dùng Quấn Trói; Ma Chu dùng Hút Máu (hồi 50% sát thương gây ra).
+- Sprite placeholder 4 bậc cho 7 loài (vẽ bằng code, chưa phải sprite thật). Chỉ có một hướng (nghiêng phải, lật ngang khi quay trái). Chưa có sprite lên/xuống.
+- Bảng chỉ số và các thay đổi cần duyệt: YEU_7_LOAI_CHI_SO.md.

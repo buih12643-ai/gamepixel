@@ -1,7 +1,8 @@
 extends RefCounted
-## Dữ liệu yêu quái (Giai đoạn 5). Mốc tham chiếu: bảng Nhân tộc đã duyệt (RACE_STATS_DESIGN.md).
+## Dữ liệu yêu quái. Mốc tham chiếu: bảng Nhân tộc đã duyệt (RACE_STATS_DESIGN.md).
 ## Chỉ số = Nhân tộc cùng tầng LK x hệ số loài x hệ số bậc. Không random.
 ## Id quái: "yeu:<loài>:<bậc>:<tầng LK>", ví dụ "yeu:lang:thuong:2".
+## Hệ số loài (mult) và kỹ năng là ĐỀ XUẤT, chờ chủ dự án duyệt (xem YEU_7_LOAI_CHI_SO.md).
 
 const HUMAN_BASE := {"hp": 200.0, "mp": 100.0, "atk": 20.0, "def": 10.0, "shen": 20.0, "phach": 10.0}
 const HUMAN_GROW := {"hp": 30.0, "mp": 30.0, "atk": 20.0, "def": 20.0, "shen": 24.0, "phach": 20.0}
@@ -18,24 +19,27 @@ const BAND := {"thuong": [1, 3], "tinh_anh": [3, 5], "thu_linh": [5, 7], "boss":
 
 ## mult: hệ số loài cho HP, linh lực, công, thủ, thần thức, thể phách, tốc độ
 const SPECIES := {
-	"lang": {"name": "Lang Yêu", "mult": {"hp": 0.9, "mp": 0.7, "atk": 1.25, "def": 0.85, "shen": 0.75, "phach": 0.9, "speed": 1.35},
+	"lang": {"name": "Yêu Sói Khiếu Thiên", "mult": {"hp": 0.9, "mp": 0.7, "atk": 1.25, "def": 0.85, "shen": 0.75, "phach": 0.9, "speed": 1.35},
 		"detect": 190.0, "attack_range": 28.0, "attack_cd": 0.9, "scale": 1.0,
 		"skill": "dash", "skill_name": "Cuồng Phong", "skill_cd": 5.0, "skill_mp": 12},
-	"hung": {"name": "Hùng Yêu", "mult": {"hp": 1.45, "mp": 0.6, "atk": 1.0, "def": 1.35, "shen": 0.6, "phach": 1.4, "speed": 0.7},
-		"detect": 130.0, "attack_range": 34.0, "attack_cd": 1.6, "scale": 1.2,
-		"skill": "aoe", "skill_name": "Đại Địa Đập", "skill_cd": 6.0, "skill_mp": 18},
-	"ho": {"name": "Hồ Yêu", "mult": {"hp": 0.85, "mp": 1.4, "atk": 0.85, "def": 0.8, "shen": 1.35, "phach": 0.8, "speed": 1.05},
+	"ho": {"name": "Yêu Hồ", "mult": {"hp": 0.85, "mp": 1.4, "atk": 0.85, "def": 0.8, "shen": 1.35, "phach": 0.8, "speed": 1.05},
 		"detect": 200.0, "attack_range": 26.0, "attack_cd": 1.4, "scale": 1.0,
 		"skill": "ranged", "skill_name": "Linh Thuật", "skill_cd": 3.0, "skill_mp": 15},
-	"xa": {"name": "Xà Yêu", "mult": {"hp": 0.95, "mp": 0.9, "atk": 1.1, "def": 0.9, "shen": 0.95, "phach": 0.9, "speed": 1.1},
-		"detect": 150.0, "attack_range": 26.0, "attack_cd": 1.0, "scale": 0.9,
+	"chu": {"name": "Nhện Độc", "mult": {"hp": 1.0, "mp": 1.1, "atk": 1.0, "def": 0.95, "shen": 1.0, "phach": 1.0, "speed": 0.95},
+		"detect": 170.0, "attack_range": 26.0, "attack_cd": 1.2, "scale": 1.0,
 		"skill": "poison", "skill_name": "Độc Nha", "skill_cd": 6.0, "skill_mp": 10},
-	"truu": {"name": "Trư Yêu", "mult": {"hp": 1.3, "mp": 0.5, "atk": 1.1, "def": 1.2, "shen": 0.5, "phach": 1.35, "speed": 0.85},
+	"ma_chu": {"name": "Ma Chu Hút Máu", "mult": {"hp": 1.2, "mp": 0.9, "atk": 1.4, "def": 1.2, "shen": 0.9, "phach": 1.2, "speed": 0.9},
+		"detect": 180.0, "attack_range": 30.0, "attack_cd": 1.1, "scale": 1.1,
+		"skill": "lifesteal", "skill_name": "Hút Máu", "skill_cd": 4.0, "skill_mp": 12},
+	"xa": {"name": "Thôn Thiên Mãng", "mult": {"hp": 1.55, "mp": 0.8, "atk": 1.05, "def": 1.45, "shen": 0.8, "phach": 1.3, "speed": 0.8},
+		"detect": 150.0, "attack_range": 30.0, "attack_cd": 1.3, "scale": 1.25,
+		"skill": "trap", "skill_name": "Quấn Trói", "skill_cd": 7.0, "skill_mp": 12},
+	"truu": {"name": "Trư Yêu Man Lực", "mult": {"hp": 1.3, "mp": 0.5, "atk": 1.35, "def": 1.2, "shen": 0.5, "phach": 1.35, "speed": 0.85},
 		"detect": 140.0, "attack_range": 34.0, "attack_cd": 1.5, "scale": 1.05,
 		"skill": "charge", "skill_name": "Đâm Húc", "skill_cd": 5.0, "skill_mp": 14},
-	"chu": {"name": "Chu Yêu", "mult": {"hp": 1.0, "mp": 1.1, "atk": 1.0, "def": 1.0, "shen": 1.05, "phach": 1.0, "speed": 0.95},
-		"detect": 170.0, "attack_range": 26.0, "attack_cd": 1.2, "scale": 1.0,
-		"skill": "trap", "skill_name": "Tơ Bẫy", "skill_cd": 7.0, "skill_mp": 12},
+	"hung": {"name": "Hùng Yêu Hút Máu", "mult": {"hp": 1.5, "mp": 0.6, "atk": 1.2, "def": 1.35, "shen": 0.6, "phach": 1.4, "speed": 0.7},
+		"detect": 130.0, "attack_range": 34.0, "attack_cd": 1.6, "scale": 1.2,
+		"skill": "aoe", "skill_name": "Đại Địa Đập", "skill_cd": 6.0, "skill_mp": 18},
 }
 
 

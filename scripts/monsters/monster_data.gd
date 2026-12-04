@@ -43,4 +43,5 @@ const SPAWNS := [
 	{"id": "yeu:hung:tinh_anh:4", "cell": Vector2i(40, 4), "respawn": 60.0},
 	{"id": "yeu:truu:tinh_anh:3", "cell": Vector2i(32, 22), "respawn": 60.0},
 	{"id": "yeu:ho:thu_linh:6", "cell": Vector2i(44, 24), "respawn": 120.0},
+	{"id": "yeu:ma_chu:tinh_anh:4", "cell": Vector2i(8, 14), "respawn": 60.0},
 ]

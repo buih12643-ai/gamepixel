@@ -28,7 +28,7 @@ func _configure() -> void:
 	if _is_yeu():
 		var parts := monster_id.split(":")
 		cfg = YeuData.build_def(parts[1], parts[2], int(parts[3]))
-		cfg["frames"] = YeuSprites.frames(parts[1])
+		cfg["frames"] = YeuSprites.frames(parts[1], parts[2])
 		cfg["frame"] = Vector2i(48, 48)
 		cfg["feet_y"] = 44
 		cfg["name"] = "%s Lv%d" % [cfg["name"], int(cfg["lv"])]
@@ -86,7 +86,7 @@ func _species_tick(p: Node2D) -> void:
 			if dist >= 110.0 and dist <= 200.0:
 				_hit_player(p, 1.3, 0.5)
 				_cast()
-		"poison": # Xà: cắn độc, gây suy yếu theo thời gian
+		"poison": # Nhện Độc: cắn độc, gây suy yếu theo thời gian
 			if dist <= float(cfg["attack_range"]) + 6.0:
 				if p.has_method("apply_poison"):
 					p.apply_poison(float(cfg["atk"]) * 0.08, 4.0)
@@ -97,7 +97,16 @@ func _species_tick(p: Node2D) -> void:
 				_dash_t = 0.4
 				_charge_hit = false
 				_cast()
-		"trap": # Chu: giăng tơ bẫy tại chỗ người chơi đứng
+		"lifesteal": # Ma Chu: cắn hút máu, hồi lại một phần sinh lực đã gây ra
+			if dist <= float(cfg["attack_range"]) + 10.0:
+				var before := GameState.hp
+				_hit_player(p, 1.0)
+				var dealt := maxi(0, before - GameState.hp)
+				hp = mini(max_hp, hp + int(dealt * 0.5))
+				if dealt > 0:
+					Combat.popup(get_parent(), global_position + Vector2(0, -36), "+%d" % int(dealt * 0.5), Color(0.9, 0.3, 0.3))
+				_cast()
+		"trap": # Thôn Thiên Mãng: quấn trói người chơi tại chỗ đứng
 			if dist <= 200.0:
 				_place_trap(p.global_position)
 				_cast()
