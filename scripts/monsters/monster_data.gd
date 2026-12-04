@@ -35,4 +35,12 @@ const SPAWNS := [
 	{"id": "ma_trung", "cell": Vector2i(6, 6)},
 	{"id": "yeu_ho", "cell": Vector2i(4, 30)},
 	{"id": "lang_vuong", "cell": Vector2i(24, 5)},
+	# yêu quái theo loài và bậc (id "yeu:<loài>:<bậc>:<lv>")
+	{"id": "yeu:lang:thuong:2", "cell": Vector2i(30, 28), "respawn": 45.0},
+	{"id": "yeu:ho:thuong:2", "cell": Vector2i(20, 12), "respawn": 45.0},
+	{"id": "yeu:xa:thuong:2", "cell": Vector2i(10, 10), "respawn": 45.0},
+	{"id": "yeu:chu:thuong:3", "cell": Vector2i(18, 24), "respawn": 45.0},
+	{"id": "yeu:hung:tinh_anh:4", "cell": Vector2i(40, 4), "respawn": 60.0},
+	{"id": "yeu:truu:tinh_anh:3", "cell": Vector2i(32, 22), "respawn": 60.0},
+	{"id": "yeu:ho:thu_linh:6", "cell": Vector2i(44, 24), "respawn": 120.0},
 ]

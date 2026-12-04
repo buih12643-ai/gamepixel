@@ -13,6 +13,11 @@ const SettingsStore := preload("res://scripts/data/settings_store.gd")
 var camera: Camera2D
 var rig: Node2D
 var _attack_cd := 0.0
+var _poison_t := 0.0
+var _poison_dps := 0.0
+var _poison_acc := 0.0
+var _root_t := 0.0
+var _kb := Vector2.ZERO
 var _cds := {} # hồi chiêu kỹ năng theo phím
 const SkillData := preload("res://scripts/combat/skills.gd")
 const Combat := preload("res://scripts/combat/combat.gd")
@@ -121,6 +126,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_status_tick(delta)
 	for s in _cds.keys():
 		_cds[s] = maxf(0.0, float(_cds[s]) - delta)
 	# Đang hội thoại / sự kiện: khóa di chuyển
@@ -145,7 +151,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = dir * SPEED
+	velocity = dir * SPEED * (0.0 if _root_t > 0.0 else 1.0) + _kb
 	if dir != Vector2.ZERO:
 		if absf(dir.x) > absf(dir.y):
 			facing = "right" if dir.x > 0.0 else "left"
@@ -389,3 +395,39 @@ func _burst(center: Vector2, radius: float, col: Color) -> void:
 	var t := poly.create_tween()
 	t.tween_property(poly, "modulate:a", 0.0, 0.45)
 	t.tween_callback(poly.queue_free)
+
+
+## ------------------------------------------------------------------ trạng thái từ yêu quái
+## Độc: mất sinh lực theo thời gian (không cộng dồn, lấy mức mạnh hơn).
+func apply_poison(dps: float, secs: float) -> void:
+	_poison_dps = maxf(_poison_dps, dps)
+	_poison_t = maxf(_poison_t, secs)
+
+
+## Trói: không di chuyển được trong thời gian ngắn.
+func apply_root(secs: float) -> void:
+	_root_t = maxf(_root_t, secs)
+
+
+## Đẩy lùi: vận tốc đẩy giảm dần.
+func apply_knockback(v: Vector2) -> void:
+	_kb = v
+
+
+func _status_tick(delta: float) -> void:
+	if _root_t > 0.0:
+		_root_t = maxf(0.0, _root_t - delta)
+	_kb = _kb.move_toward(Vector2.ZERO, 900.0 * delta)
+	if _poison_t > 0.0:
+		_poison_t = maxf(0.0, _poison_t - delta)
+		_poison_acc += _poison_dps * delta
+		if _poison_acc >= 1.0:
+			var n := int(_poison_acc)
+			_poison_acc -= float(n)
+			GameState.hp = maxi(0, GameState.hp - n)
+			GameState.stats_changed.emit()
+			if GameState.hp <= 0:
+				_respawn()
+	else:
+		_poison_dps = 0.0
+

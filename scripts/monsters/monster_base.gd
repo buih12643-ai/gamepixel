@@ -1,7 +1,7 @@
 extends CharacterBody2D
-## Lớp nền quái vật (Giai đoạn 4): máu, phòng thủ, AI tuần tra / đuổi / tấn công / quay về, thanh máu, số sát thương.
-## Lớp con ghi cấu hình trong _configure() vào biến cfg:
-##   id, name, hp, atk, def, speed, detect, leash, roam, attack_range, attack_cd, exp, loot[{item,chance}], frames, frame, feet_y
+## Lớp nền quái vật: máu, phòng thủ, AI tuần tra / đuổi / tấn công / quay về, thanh máu, số sát thương,
+## animation (idle, move, attack, hurt, die khi có), chết và thưởng.
+## Lớp con ghi cấu hình trong _configure() vào cfg. Hành vi đặc biệt đặt trong _extra_tick().
 
 const Factory := preload("res://scripts/entities/sprite_factory.gd")
 const Combat := preload("res://scripts/combat/combat.gd")
@@ -11,6 +11,7 @@ signal died
 
 var cfg: Dictionary = {}
 var base_tint := Color.WHITE
+var speed_mul := 1.0
 var home := Vector2.ZERO
 var hp := 1
 var max_hp := 1
@@ -23,13 +24,14 @@ var _timer := 0.0
 var _atk_timer := 0.0
 var _bar_timer := 0.0
 var _flash := 0.0
+var _lock := 0.0 # khóa animation idle/move trong lúc attack / hurt
 
 
 func _configure() -> void:
 	pass
 
 
-## Lớp con ghi thêm hành vi đặc biệt (kỹ năng boss...) mỗi khung hình.
+## Hành vi đặc biệt mỗi khung hình (kỹ năng, cuồng nộ...).
 func _extra_tick(_delta: float) -> void:
 	pass
 
@@ -47,15 +49,21 @@ func _ready() -> void:
 	base_tint = cfg.get("tint", Color.WHITE)
 	sprite.modulate = base_tint
 	add_child(sprite)
-	sprite.play("idle")
+	_play("idle")
 	var lbl := Label.new()
 	lbl.text = String(cfg["name"])
 	lbl.add_theme_font_size_override("font_size", 10)
 	lbl.add_theme_color_override("font_color", Color(1, 0.4, 0.4))
-	lbl.position = Vector2(-50, -46)
+	lbl.position = Vector2(-50, -54)
 	lbl.size = Vector2(100, 14)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(lbl)
+
+
+## Chạy animation nếu sprite có animation đó (slime có thể thiếu một số animation).
+func _play(anim: String) -> void:
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim):
+		sprite.play(anim)
 
 
 func _physics_process(delta: float) -> void:
@@ -64,6 +72,7 @@ func _physics_process(delta: float) -> void:
 	_extra_tick(delta)
 	_atk_timer = maxf(0.0, _atk_timer - delta)
 	_flash = maxf(0.0, _flash - delta)
+	_lock = maxf(0.0, _lock - delta)
 	if _bar_timer > 0.0:
 		_bar_timer -= delta
 		queue_redraw()
@@ -77,7 +86,7 @@ func _physics_process(delta: float) -> void:
 		dist = to_p.length()
 
 	var dir := Vector2.ZERO
-	var speed := float(cfg["speed"])
+	var speed := float(cfg["speed"]) * speed_mul
 	match state:
 		"idle":
 			if p != null and dist <= float(cfg["detect"]) and GameState.hp > 0:
@@ -96,6 +105,8 @@ func _physics_process(delta: float) -> void:
 			elif dist <= float(cfg["attack_range"]):
 				if _atk_timer <= 0.0:
 					_atk_timer = float(cfg["attack_cd"])
+					_play("attack")
+					_lock = 0.35
 					var res: Dictionary = Combat.damage(float(cfg["atk"]), GameState.player_defense(), 0.0, 1.0)
 					if p.has_method("receive_damage"):
 						p.receive_damage(int(res["dmg"]))
@@ -113,7 +124,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if absf(velocity.x) > 1.0:
 		sprite.flip_h = velocity.x < 0.0
-	sprite.play("move" if velocity.length() > 1.0 else "idle")
+	if _lock <= 0.0:
+		_play("move" if velocity.length() > 1.0 else "idle")
 
 
 ## Người chơi đánh trúng.
@@ -123,6 +135,8 @@ func take_hit(dmg: int, crit: bool) -> void:
 	hp = maxi(0, hp - dmg)
 	_flash = 0.12
 	_bar_timer = 3.0
+	_play("hurt")
+	_lock = 0.3
 	queue_redraw()
 	var col := Color(1.0, 0.85, 0.3) if crit else Color.WHITE
 	Combat.popup(get_parent(), global_position + Vector2(0, -40), str(dmg) + ("!" if crit else ""), col)
@@ -135,8 +149,8 @@ func take_hit(dmg: int, crit: bool) -> void:
 func _draw() -> void:
 	if not alive or _bar_timer <= 0.0:
 		return
-	draw_rect(Rect2(-14, -58, 28, 5), Color(0.1, 0.05, 0.05))
-	draw_rect(Rect2(-13, -57, 26.0 * float(hp) / float(max_hp), 3), Color(0.9, 0.2, 0.2))
+	draw_rect(Rect2(-14, -62, 28, 5), Color(0.1, 0.05, 0.05))
+	draw_rect(Rect2(-13, -61, 26.0 * float(hp) / float(max_hp), 3), Color(0.9, 0.2, 0.2))
 
 
 func _die() -> void:
@@ -147,6 +161,7 @@ func _die() -> void:
 	remove_from_group("monster")
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
+	_play("die")
 	var exp_gain := int(cfg["exp"])
 	GameState.add_cultivation_qi(float(exp_gain))
 	var loot_text := ""
@@ -159,5 +174,6 @@ func _die() -> void:
 	GameState.report_kill(String(cfg["id"]))
 	died.emit()
 	var t := create_tween()
-	t.tween_property(self, "modulate:a", 0.0, 0.6)
+	t.tween_interval(0.5)
+	t.tween_property(self, "modulate:a", 0.0, 0.5)
 	t.tween_callback(queue_free)

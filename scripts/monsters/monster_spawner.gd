@@ -1,5 +1,5 @@
 extends Node2D
-## Quản lý hồi sinh quái theo MonsterData.SPAWNS: giết xong sẽ hồi sinh tại đúng điểm sau một khoảng thời gian.
+## Quản lý hồi sinh quái theo MonsterData.SPAWNS: giết xong sẽ hồi sinh tại đúng điểm sau "respawn" giây.
 
 const MonsterData := preload("res://scripts/monsters/monster_data.gd")
 const GenericScript := preload("res://scripts/monsters/generic_monster.gd")
@@ -25,8 +25,8 @@ func _spawn(e: Dictionary) -> void:
 
 
 func _on_died(e: Dictionary) -> void:
-	var d: Dictionary = MonsterData.DEFS[e["id"]]
-	get_tree().create_timer(float(d.get("respawn", 30.0))).timeout.connect(_spawn.bind(e))
+	var rt := float(e.get("respawn", 30.0))
+	get_tree().create_timer(rt).timeout.connect(_spawn.bind(e))
 
 
 func _cell_pos(c: Vector2i) -> Vector2:
